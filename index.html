@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lassen Field-Trip Stops — USGS Guide Map</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Lassen Field Trip Stops — USGS Guide Map</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2d3a2e">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   html, body { height: 100%; margin: 0; font-family: Georgia, "Times New Roman", serif; }
   header {
@@ -37,83 +40,118 @@
     display: inline-block; width: 13px; height: 13px; border-radius: 50%;
     margin-right: 6px; vertical-align: -2px;
   }
+  .offline-btn {
+    background: #fff; padding: 6px 10px; border-radius: 4px; font-size: 13px;
+    font-family: Georgia, serif; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+    border: none; cursor: pointer;
+  }
+  .offline-btn:disabled { color: #555; cursor: default; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Geologic Field-Trip Stops — Lassen Segment of the Cascades Arc</h1>
+  <h1>Geologic Field Trip Stops — Lassen Segment of the Cascades Arc</h1>
   <p>Stops, photos, and descriptions from Clynne &amp; Muffler (2017),
     <a href="https://doi.org/10.3133/sir20175022K2">USGS Scientific Investigations Report 2017–5022–K2</a>.
     Click a numbered marker for details.</p>
 </header>
 <div id="map"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script>
 var stops = [
-  { n: 1, day: 1, lat: 41.0320, lon: -121.6282,
+  { n: '', day: 1, lat: 41.0320, lon: -121.6282,
     name: "Pillows in tholeiitic basalt of Pole Creek",
+    usgsstop: 1,
     img: ["images/stop01.jpg"],
     desc: "A roadcut on Calif. Hwy 89 exposes white diatomite overlain by the tholeiitic basalt of Pole Creek (974±12 ka). Excellent pillow lavas at the base of the basalt show that it flowed into an ancestral lake that was depositing diatomite; the pillows are overlain by pillow breccia and then subaerial basalt at the top of the cut." },
-  { n: 2, day: 1, lat: 40.8802, lon: -121.5638,
+  { n: 1, day: 1, reu: true, lat: 40.8802, lon: -121.5638,
+    usgsstop: 2,
     name: "View of the crest of the Cascades Volcanic Arc",
     img: ["images/stop02.jpg"],
     desc: "A pullout with a panoramic view south over Hat Creek Valley to the arc crest: the dacite dome complex of Burney Mountain, Freaner Peak, and older (~2 Ma) calc-alkaline edifices such as Cornaz Peak, Dudgen Butte, and Brown Butte. The basaltic andesite of Cinder Butte (38±7 ka) sits within the northern Hat Creek Valley, bounded on the east by the Hat Creek Rim." },
-  { n: 3, day: 1, lat: 40.8307, lon: -121.4607,
-    name: "“Active Scarp” of the Hat Creek Fault",
-    img: ["images/stop03.jpg"],
-    desc: "The Hat Creek Fault comprises three subparallel systems of scarps that have accumulated more than 600 m of throw over the past ~900,000 years. The youngest system — the “Active Scarp” — cuts the 24±6 ka Hat Creek Basalt, dramatic evidence that faulting here continues today." },
-  { n: 4, day: 1, lat: 40.7020, lon: -121.4060,
+  { n: 2, day: 1, lat: 40.7020, lon: -121.4060,
+    reu: true,
+    usgsstop: 4,
     name: "Hat Creek Rim Overlook",
     img: ["images/stop04.jpg"],
     desc: "From the top of the Hat Creek Fault scarp there is an outstanding view of the Cascade crest from the Lassen Volcanic Center (Lassen Peak, Chaos Crags, Raker Peak) to Mount Shasta. The flat, brush-covered valley floor below is the 24±6 ka tholeiitic Hat Creek Basalt; the low mound south of Old Station is its vent area, flanked to the west by the Sugarloaf chain of volcanoes." },
-  { n: 5, day: 1, lat: 40.6535, lon: -121.2082,
-    name: "Poison Lake chain",
-    img: ["images/stop05.jpg"],
-    desc: "Scoria and agglutinate cones here mark vents of the Poison Lake chain, part of the unglaciated northern Caribou Volcanic Field. Its 39 map units fall into 9 geochemical groups that erupted 110–100 ka — perhaps within as little as ~500 years — each a small, discrete batch of mantle-derived magma that rose along a normal fault zone." },
-  { n: 6, day: 1, lat: 40.5857, lon: -121.0882,
-    name: "Calc-alkaline volcanoes and intervening LKOT basalts",
-    img: ["images/stop06.jpg"],
-    desc: "Typical landscape east of the active arc: most volcanoes here are 2–3 million years old, with low-potassium olivine tholeiite (LKOT) basalts erupted between them. Nearby Silver Lake offers a view of the glaciated physiography of the southern Caribou Volcanic Field." },
-  { n: 7, day: 1, lat: 40.3122, lon: -121.1968,
-    name: "View of Lassen Volcanic Center",
-    img: ["images/stop07.jpg"],
-    desc: "Across the northern arm of Lake Almanor is a beautiful view of Brokeoff Volcano and the Bumpass and Eagle Peak sequences of the Lassen domefield: Brokeoff Mountain (dacite of Twin Meadows, 470±10 ka), Mount Diller, Mount Conard, Bumpass Mountain, Reading Peak, Lassen Peak (27±1 ka), and Chaos Crags (~1,100 years old)." },
-  { n: 8, day: 2, lat: 40.3603, lon: -121.4945,
-    name: "View of Brokeoff Volcano",
-    img: ["images/stop08.jpg"],
-    desc: "From Childs Meadows the view north up Mill Creek looks into the eroded core of Brokeoff Volcano, built by the Mill Canyon sequence (590–470 ka). Brokeoff Mountain (9,235 ft), the volcano's southwest rim, is capped by the resistant dacite of Twin Meadows. The volcano was dismantled by glacial, landslide, and fluvial erosion — not by a cataclysmic eruption." },
-  { n: 9, day: 2, lat: 40.4142, lon: -121.5333,
-    name: "Bluff Falls quarry",
-    img: ["images/stop09.jpg"],
-    desc: "A glacially carved, ~50-m cliff exposes nearly the full thickness of the andesite of Bluff Falls quarry (467±10 ka), a typical thick lava flow of the Diller sequence of Brokeoff Volcano: basal flow breccia, massive glassy zone, thick platy-jointed interior, crude columnar joints, and a glassy, vesicular top." },
-  { n: 10, day: 2, reu: true, lat: 40.4487, lon: -121.5353,
+  { n: 3, day: 2, reu: true, lat: 40.4663, lon: -121.5142,
+    usgsstop: 12,
+    name: "Bumpass Hell parking lot",
+    img: ["images/stop12.jpg", "images/stop12b.jpg", "images/fig12.jpg"],
+    desc: "The parking lot straddles the contact between the Diller sequence of Brokeoff Volcano and dacite domes of the Bumpass sequence — note the glacial striations and the 4-m erratic of Bumpass Mountain dacite. A gentle 1.2-mi trail leads to Bumpass Hell, the park's largest thermal area (37±5 MW of heat output), located at the vent of the dacite of Bumpass Mountain (232±8 ka). The park's thermal areas (map below) cluster above the old conduits of the Brokeoff center — not ring faults; Brokeoff has no caldera. Start of the trail at the south end of the Stop 12 parking lot. Examine the 4-m glacial erratic of hornblende-augite dacite carried from Bumpass Mountain and the striated, polished bedrock underfoot — you are standing on the contact between the Diller sequence of Brokeoff Volcano and the younger Bumpass-sequence domes." },
+  { n: 4, day: 2, reu: true, lat: 40.466465573296574, lon: -121.50868950041769,
+    usgsstop: '',
+    name: "Lake Hellen",
+    img: [],
+    desc: "Here we will stop for lunch and enjoy the views." },
+  { n: 5, day: 2, reu: true, lat: 40.4487, lon: -121.5353,
+    usgsstop: 10,
     name: "Sulphur Works",
-    img: ["images/stop10.jpg", "images/stop10b.jpg"],
-    desc: "The most accessible thermal area in Lassen Volcanic National Park — fumaroles, boiling pools, mudpots, and steaming ground. Between 2004 and 2011 fumarolic activity migrated south toward the highway and concentrated in a large boiling mudpot beside the sidewalk; boiling temperatures just 15–20 ft beneath the roadbed forced major road repairs in 2013." },
-  { n: 11, day: 2, lat: 40.4447, lon: -121.5197,
+    img: ["images/stop10.jpg", "images/stop10b.jpg", "images/fig11.jpg"],
+    desc: "The most accessible thermal area in Lassen Volcanic National Park — fumaroles, boiling pools, mudpots, and steaming ground. Between 2004 and 2011 fumarolic activity migrated south toward the highway and concentrated in a large boiling mudpot beside the sidewalk; boiling temperatures just 15–20 ft beneath the roadbed forced major road repairs in 2013. This is the principal steam upflow of the park-wide hydrothermal system (cross sections below): meteoric water heated above the magma body boils to form a vapor-dominated zone feeding the acid-sulfate areas, while residual thermal water flows south to emerge at Growler and Morgan Hot Springs." },
+  { n: 6, day: 2, lat: 40.4447, lon: -121.5197,
+    reu: true,
+    usgsstop: 11,
     name: "Diamond Peak",
     img: ["images/stop11.jpg"],
     desc: "This viewpoint sits near the center of Brokeoff Volcano. Nearly all surrounding rock is hydrothermally altered by fossil magmatic-hydrothermal systems (200 to >300 °C). Flows and breccias on Diamond Peak dip steeply east, showing the volcano's summit vent once lay just to the west. Mill Canyon exposes almost the complete history of the volcano." },
-  { n: 12, day: 2, reu: true, lat: 40.4663, lon: -121.5142,
-    name: "Bumpass Hell parking lot",
-    img: ["images/stop12.jpg", "images/stop12b.jpg"],
-    desc: "The parking lot straddles the contact between the Diller sequence of Brokeoff Volcano and dacite domes of the Bumpass sequence — note the glacial striations and the 4-m erratic of Bumpass Mountain dacite. A gentle 1.2-mi trail leads to Bumpass Hell, the park's largest thermal area (37±5 MW of heat output), located at the vent of the dacite of Bumpass Mountain (232±8 ka)." },
-  { n: 13, day: 2, reu: true, lat: 40.5157, lon: -121.46494,
+  { n: 7, day: 2, reu: true, lat: 40.5157, lon: -121.46494,
+    usgsstop: 13,
     name: "Devastated Area",
     img: ["images/stop13.jpg", "images/stop13b.jpg"],
     desc: "The May 1915 eruptions of Lassen Peak destroyed 3 mi² (8 km²) of mature conifer forest here. B.F. Loomis's photographs document the forest before and after the May 19–20 avalanche and debris flows and the May 22 Plinian pyroclastic flow. The famous “Hot Rock” still sits beside the interpretive trail north of the parking lot." },
-  { n: 14, day: 2, lat: 40.5283, lon: -121.4852,
+  { n: 8, day: 2, lat: 40.541861, lon: -121.543194,
+    usgsstop: 15,
+    reu: true,
+    name: "Chaos Crags, Chaos Jumbles, and quenched mafic inclusions",
+    img: ["images/stop15.jpg", "images/stop15b.jpg"],
+    desc: "After the upper pyroclastic flow, rhyodacite domes B–F were emplaced in rapid succession. About 350 years ago (mid-1600s C.E.) dome C partially collapsed in three cold rockfall avalanches, forming the hummocky Chaos Jumbles. The rocks carry quenched inclusions — “blobs” of hot mafic magma injected into the cooler silicic magma chamber. These mafic recharge events are also the system's volatile supply: the gas they deliver is what ultimately vents at the park's fumaroles." },
+  { n: 9, day: 2, reu: true, lat: 40.53653230117863, lon: -121.56191628679785,
+    usgsstop: '',
+    name: "Loomis Museum and Manzanita Lake Loop Trail",
+    img: [],
+    desc: "The Loomis Museum and gift shop is open until 5. Here we can also take a stroll around the Manzanita Loop trail and get some great views of Lassen." },
+  { n: '', day: 1, lat: 40.8307, lon: -121.4607,
+    name: "“Active Scarp” of the Hat Creek Fault",
+    usgsstop: 3,
+    img: ["images/stop03.jpg"],
+    desc: "The Hat Creek Fault comprises three subparallel systems of scarps that have accumulated more than 600 m of throw over the past ~900,000 years. The youngest system — the “Active Scarp” — cuts the 24±6 ka Hat Creek Basalt, dramatic evidence that faulting here continues today." },
+  { n: '', day: 1, lat: 40.6535, lon: -121.2082,
+    usgsstop: 5,
+    name: "Poison Lake chain",
+    img: ["images/stop05.jpg"],
+    desc: "Scoria and agglutinate cones here mark vents of the Poison Lake chain, part of the unglaciated northern Caribou Volcanic Field. Its 39 map units fall into 9 geochemical groups that erupted 110–100 ka — perhaps within as little as ~500 years — each a small, discrete batch of mantle-derived magma that rose along a normal fault zone." },
+  { n: '', day: 1, lat: 40.5857, lon: -121.0882,
+    usgsstop: 6,
+    name: "Calc-alkaline volcanoes and intervening LKOT basalts",
+    img: ["images/stop06.jpg"],
+    desc: "Typical landscape east of the active arc: most volcanoes here are 2–3 million years old, with low-potassium olivine tholeiite (LKOT) basalts erupted between them. Nearby Silver Lake offers a view of the glaciated physiography of the southern Caribou Volcanic Field." },
+  { n: '', day: 1, lat: 40.3122, lon: -121.1968,
+    name: "View of Lassen Volcanic Center",
+    usgsstop: 7,
+    img: ["images/stop07.jpg"],
+    desc: "Across the northern arm of Lake Almanor is a beautiful view of Brokeoff Volcano and the Bumpass and Eagle Peak sequences of the Lassen domefield: Brokeoff Mountain (dacite of Twin Meadows, 470±10 ka), Mount Diller, Mount Conard, Bumpass Mountain, Reading Peak, Lassen Peak (27±1 ka), and Chaos Crags (~1,100 years old)." },
+  { n: '', day: 2, lat: 40.3603, lon: -121.4945,
+    usgsstop: 8,
+    name: "View of Brokeoff Volcano",
+    img: ["images/stop08.jpg"],
+    desc: "From Childs Meadows the view north up Mill Creek looks into the eroded core of Brokeoff Volcano, built by the Mill Canyon sequence (590–470 ka). Brokeoff Mountain (9,235 ft), the volcano's southwest rim, is capped by the resistant dacite of Twin Meadows. The volcano was dismantled by glacial, landslide, and fluvial erosion — not by a cataclysmic eruption." },
+  { n: '', day: 2, lat: 40.4142, lon: -121.5333,
+    usgsstop: 9,
+    name: "Bluff Falls quarry",
+    img: ["images/stop09.jpg"],
+    desc: "A glacially carved, ~50-m cliff exposes nearly the full thickness of the andesite of Bluff Falls quarry (467±10 ka), a typical thick lava flow of the Diller sequence of Brokeoff Volcano: basal flow breccia, massive glassy zone, thick platy-jointed interior, crude columnar joints, and a glassy, vesicular top." },
+  { n: '', day: 2, lat: 40.5283, lon: -121.4852,
+    usgsstop: 14,
     name: "Lost Creek sand pit",
     img: ["images/stop14.jpg"],
     desc: "The sand pit exposes the two lower pumiceous pyroclastic flows of the Chaos Crags eruption (1,103±13 years B.P., ~850 C.E.), the third-youngest eruption in the park and typical of expected future activity in the Lassen domefield. The full sequence comprises three pyroclastic flows, six domes, and two dome-collapse pyroclastic flows, totalling ~1.2 km³." },
-  { n: 15, day: 2, lat: 40.5417, lon: -121.5097,
-    name: "Chaos Crags, Chaos Jumbles, and quenched mafic inclusions",
-    img: ["images/stop15.jpg", "images/stop15b.jpg"],
-    desc: "After the upper pyroclastic flow, rhyodacite domes B–F were emplaced in rapid succession. About 350 years ago (mid-1600s C.E.) dome C partially collapsed in three cold rockfall avalanches, forming the hummocky Chaos Jumbles. The rocks carry quenched inclusions — “blobs” of hot mafic magma injected into the cooler silicic magma chamber." },
-  { n: 16, day: 2, lat: 40.6692, lon: -121.4435,
+  { n: '', day: 2, lat: 40.6692, lon: -121.4435,
+    usgsstop: 16,
     name: "Vents of Hat Creek Basalt",
-    img: ["images/stop16.jpg"],
+    img: [],
     desc: "Trailhead for a 1.5-mile round-trip hike to the vent area of the Hat Creek Basalt (24±6 ka), a low-potassium olivine tholeiite that erupted from a fissure, building a 1.75-mile-long spatter rampart. Distributed by lava tubes, the thin flow ran 20 miles north down Hat Creek Valley, covering ~100 km² with ~2.5 km³ of lava." },
   { n: "🏠️", day: 0, reu: true, lat: 41.00157468366059, lon: -121.44574604700851,
     name: "Himont Motel",
@@ -123,8 +161,17 @@ var stops = [
 
 var map = L.map('map');
 
-var usgsTopo = L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}', {
+// Local tile pack (downloaded USGS Topo, z8-13 region-wide + high zoom near
+// stops/routes); tiles outside the pack fall back to the live USGS server.
+var usgsTopoRemote = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
+var usgsTopo = L.tileLayer('tiles/{z}/{y}/{x}.png', {
   maxZoom: 16, attribution: 'Basemap: <a href="https://www.usgs.gov/">USGS</a> The National Map'
+});
+usgsTopo.on('tileerror', function (e) {
+  if (!e.tile._triedRemote) {
+    e.tile._triedRemote = true;
+    e.tile.src = L.Util.template(usgsTopoRemote, e.coords);
+  }
 });
 var usgsImagery = L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}', {
   maxZoom: 16, attribution: 'Basemap: <a href="https://www.usgs.gov/">USGS</a> The National Map'
@@ -141,14 +188,16 @@ stops.forEach(function (s) {
     className: '', iconSize: [26, 26], iconAnchor: [13, 13],
     html: '<div class="stop-icon' + (s.day === 2 ? ' day2' : '') + (s.reu ? ' reu' : '') + '">' + s.n + '</div>'
   });
-  var imgs = s.img.map(function (src) {
-    return '<img src="' + src + '" alt="Stop ' + s.n + ' figure" loading="lazy">';
+    var imgs = s.img.map(function (src) {
+    return '<a href="' + src + '" target="_blank" rel="noopener">' +
+      '<img src="' + src + '" alt="Stop ' + s.n + ' figure" loading="lazy"></a>';
   }).join('');
   var html = '<div class="popup">' +
     '<h2>Stop ' + s.n + ': ' + s.name + '</h2>' +
     '<p class="day">Day ' + s.day + (s.reu ? ' &middot; REU field trip' : '') + ' &middot; ' + s.lat.toFixed(4) + '&deg; N, ' + Math.abs(s.lon).toFixed(4) + '&deg; W</p>' +
     imgs +
     '<p>' + s.desc + '</p>' +
+    '<p class="day">USGS Field Guide Stop #' + s.usgsstop + "</p>" +
     '<p class="credit">Photos/figures: USGS, Clynne &amp; Muffler (2017), SIR 2017&ndash;5022&ndash;K2</p>' +
     '</div>';
   L.marker([s.lat, s.lon], { icon: icon, title: 'Stop ' + s.n + ': ' + s.name })
@@ -158,16 +207,433 @@ stops.forEach(function (s) {
 });
 map.fitBounds(bounds, { padding: [30, 30] });
 
+var day1Route = [
+  [41.03194,-121.62839],[41.02967,-121.62715],[41.02853,-121.62615],[41.02798,-121.62579],
+  [41.02746,-121.62561],[41.02645,-121.62543],[41.02551,-121.62503],[41.0249,-121.62453],
+  [41.0239,-121.6235],[41.02048,-121.62151],[41.01995,-121.62138],[41.0181,-121.62137],
+  [41.01758,-121.62156],[41.01725,-121.62182],[41.01644,-121.62275],[41.01608,-121.62344],
+  [41.01578,-121.62513],[41.01521,-121.62693],[41.01507,-121.62773],[41.0151,-121.62825],
+  [41.01534,-121.62893],[41.0162,-121.63],[41.01644,-121.63042],[41.0166,-121.63091],
+  [41.01668,-121.63161],[41.01629,-121.63675],[41.01547,-121.64578],[41.01515,-121.64696],
+  [41.01495,-121.64737],[41.01454,-121.64797],[41.01407,-121.64846],[41.01372,-121.64869],
+  [41.01316,-121.64899],[41.01157,-121.64927],[41.01097,-121.64908],[41.01065,-121.6489],
+  [41.00991,-121.64819],[41.00887,-121.64652],[41.00855,-121.64565],[41.00839,-121.64454],
+  [41.00811,-121.63886],[41.0079,-121.63728],[41.00767,-121.63647],[41.00707,-121.63509],
+  [41.00663,-121.63439],[41.00573,-121.63336],[41.00508,-121.63284],[41.00409,-121.63232],
+  [41.00088,-121.63107],[40.93858,-121.60683],[40.93814,-121.60663],[40.93079,-121.60216],
+  [40.92039,-121.59575],[40.87977,-121.56339],[40.87851,-121.56204],[40.87051,-121.5517],
+  [40.86859,-121.54955],[40.85071,-121.53313],[40.84969,-121.53173],[40.84803,-121.52861],
+  [40.84658,-121.52634],[40.84504,-121.5244],[40.84415,-121.52344],[40.83897,-121.51826],
+  [40.83823,-121.51766],[40.83322,-121.51409],[40.83196,-121.51354],[40.83062,-121.51329],
+  [40.83057,-121.50662],[40.83049,-121.50584],[40.8287,-121.50451],[40.82775,-121.50457],
+  [40.82642,-121.50441],[40.82527,-121.50411],[40.82329,-121.50394],[40.82332,-121.49914],
+  [40.82311,-121.49856],[40.82308,-121.49827],[40.82332,-121.49702],[40.82335,-121.49021],
+  [40.82384,-121.48912],[40.82435,-121.48847],[40.82475,-121.4872],[40.82567,-121.48613],
+  [40.8262,-121.48393],[40.82634,-121.48272],[40.82726,-121.48126],[40.82753,-121.4805],
+  [40.82766,-121.47987],[40.82693,-121.47479],[40.8268,-121.47313],[40.82665,-121.46084],
+  [40.82711,-121.46054],[40.82764,-121.46047],[40.82829,-121.4602],[40.82864,-121.46017],
+  [40.82892,-121.46036],[40.82906,-121.46036],[40.8293,-121.4601],[40.8296,-121.46004],
+  [40.82988,-121.46013],[40.83044,-121.46063],[40.83062,-121.46071],[40.83079,-121.46053],
+  [40.83092,-121.46019],[40.83067,-121.45949],[40.82964,-121.45776],[40.82926,-121.45682],
+  [40.82933,-121.45645],[40.82985,-121.45615],[40.82988,-121.45568],[40.82893,-121.4539],
+  [40.82883,-121.45318],[40.82893,-121.45259],[40.82889,-121.45226],[40.82847,-121.4511],
+  [40.82761,-121.44916],[40.82751,-121.44877],[40.82738,-121.44747],[40.82629,-121.44424],
+  [40.82598,-121.44361],[40.8249,-121.44183],[40.82488,-121.44106],[40.82473,-121.44058],
+  [40.82453,-121.44043],[40.82343,-121.44036],[40.82314,-121.44025],[40.82283,-121.43976],
+  [40.82273,-121.43903],[40.82289,-121.43863],[40.82337,-121.43789],[40.82538,-121.4355],
+  [40.8255,-121.43451],[40.82574,-121.43399],[40.82656,-121.43293],[40.8278,-121.43161],
+  [40.82827,-121.43145],[40.82922,-121.43132],[40.83031,-121.43145],[40.83094,-121.43133],
+  [40.83116,-121.43143],[40.83199,-121.43237],[40.83237,-121.43262],[40.83338,-121.43245],
+  [40.8337,-121.43231],[40.8342,-121.43238],[40.83433,-121.43229],[40.83471,-121.43161],
+  [40.83542,-121.43116],[40.83673,-121.42982],[40.83721,-121.42924],[40.83759,-121.42862],
+  [40.83918,-121.42803],[40.83955,-121.42772],[40.84024,-121.42694],[40.84059,-121.4267],
+  [40.84096,-121.42662],[40.84248,-121.42712],[40.84263,-121.4273],[40.84256,-121.42738],
+  [40.84248,-121.42736],[40.84224,-121.42701],[40.84199,-121.42701],[40.84182,-121.42686],
+  [40.84142,-121.42681],[40.84096,-121.42662],[40.84059,-121.4267],[40.84024,-121.42694],
+  [40.83955,-121.42772],[40.83918,-121.42803],[40.83759,-121.42862],[40.83721,-121.42924],
+  [40.83673,-121.42982],[40.83542,-121.43116],[40.83471,-121.43161],[40.83433,-121.43229],
+  [40.8342,-121.43238],[40.8337,-121.43231],[40.83338,-121.43245],[40.83237,-121.43262],
+  [40.83199,-121.43237],[40.83116,-121.43143],[40.83094,-121.43133],[40.83031,-121.43145],
+  [40.82922,-121.43132],[40.82827,-121.43145],[40.8278,-121.43161],[40.82656,-121.43293],
+  [40.82574,-121.43399],[40.8255,-121.43451],[40.82538,-121.4355],[40.82337,-121.43789],
+  [40.82275,-121.43893],[40.82283,-121.43976],[40.82314,-121.44025],[40.82343,-121.44036],
+  [40.82453,-121.44043],[40.82473,-121.44058],[40.82488,-121.44106],[40.8249,-121.44183],
+  [40.82598,-121.44361],[40.82629,-121.44424],[40.82738,-121.44747],[40.82751,-121.44877],
+  [40.82761,-121.44916],[40.82847,-121.4511],[40.82889,-121.45226],[40.82893,-121.45259],
+  [40.82883,-121.45318],[40.82893,-121.4539],[40.82988,-121.45568],[40.82985,-121.45615],
+  [40.82933,-121.45645],[40.82926,-121.45682],[40.82964,-121.45776],[40.83067,-121.45949],
+  [40.83092,-121.46019],[40.83079,-121.46053],[40.83062,-121.46071],[40.83044,-121.46063],
+  [40.82988,-121.46013],[40.8296,-121.46004],[40.8293,-121.4601],[40.82906,-121.46036],
+  [40.82892,-121.46036],[40.82864,-121.46017],[40.82829,-121.4602],[40.82764,-121.46047],
+  [40.82711,-121.46054],[40.82665,-121.46084],[40.8268,-121.47313],[40.82693,-121.47479],
+  [40.82766,-121.47987],[40.82753,-121.4805],[40.82726,-121.48126],[40.82634,-121.48272],
+  [40.8262,-121.48393],[40.82567,-121.48613],[40.82475,-121.4872],[40.82435,-121.48847],
+  [40.82384,-121.48912],[40.82335,-121.49021],[40.82332,-121.49702],[40.82308,-121.49827],
+  [40.82311,-121.49856],[40.82332,-121.49914],[40.82329,-121.50394],[40.81693,-121.50398],
+  [40.81606,-121.50407],[40.81488,-121.50392],[40.81446,-121.50403],[40.81266,-121.50506],
+  [40.8124,-121.50528],[40.81151,-121.50672],[40.81035,-121.50825],[40.80844,-121.50989],
+  [40.80669,-121.51274],[40.80659,-121.5136],[40.80258,-121.5136],[40.80163,-121.51337],
+  [40.80047,-121.51281],[40.79884,-121.51136],[40.79748,-121.51035],[40.79295,-121.50731],
+  [40.79184,-121.50677],[40.78868,-121.5061],[40.78204,-121.50424],[40.77467,-121.50267],
+  [40.7698,-121.50113],[40.76061,-121.49868],[40.75941,-121.49813],[40.75827,-121.49716],
+  [40.74653,-121.48173],[40.74599,-121.48091],[40.74539,-121.47977],[40.74329,-121.47445],
+  [40.73681,-121.45714],[40.73384,-121.44777],[40.72937,-121.432],[40.72906,-121.43127],
+  [40.7284,-121.43019],[40.72785,-121.42953],[40.72724,-121.42898],[40.72366,-121.42661],
+  [40.72284,-121.42617],[40.70479,-121.41835],[40.70361,-121.41801],[40.69711,-121.41806],
+  [40.69564,-121.41811],[40.69503,-121.4182],[40.69377,-121.41871],[40.68066,-121.42467],
+  [40.67911,-121.4158],[40.67631,-121.40469],[40.67626,-121.40376],[40.67643,-121.40257],
+  [40.67667,-121.40192],[40.67723,-121.40101],[40.67758,-121.40064],[40.67815,-121.40024],
+  [40.67872,-121.40003],[40.67918,-121.39997],[40.6797,-121.4],[40.68127,-121.40041],
+  [40.68322,-121.40047],[40.68569,-121.40022],[40.68712,-121.4003],[40.6886,-121.39978],
+  [40.69139,-121.39959],[40.69297,-121.39972],[40.69456,-121.40018],[40.69498,-121.40018],
+  [40.69585,-121.4],[40.69636,-121.39998],[40.69825,-121.40027],[40.69806,-121.40219],
+  [40.69809,-121.40271],[40.69821,-121.40293],[40.69843,-121.4031],[40.69937,-121.40323],
+  [40.70029,-121.40356],[40.70067,-121.40397],[40.70095,-121.40485],[40.70133,-121.40541],
+  [40.70162,-121.40565],[40.70236,-121.40569],[40.70243,-121.40578],[40.7024,-121.40592],
+  [40.70217,-121.40598],[40.70172,-121.40597],[40.70161,-121.40588],[40.70162,-121.40565],
+  [40.70133,-121.40541],[40.70095,-121.40485],[40.70067,-121.40397],[40.70029,-121.40356],
+  [40.69937,-121.40323],[40.69843,-121.4031],[40.69821,-121.40293],[40.69809,-121.40271],
+  [40.69806,-121.40219],[40.69825,-121.40027],[40.69943,-121.40043],[40.70032,-121.40035],
+  [40.70132,-121.40004],[40.70247,-121.39938],[40.70286,-121.39903],[40.70327,-121.39837],
+  [40.70347,-121.39768],[40.70348,-121.39672],[40.70316,-121.3957],[40.70263,-121.39502],
+  [40.69748,-121.39175],[40.69678,-121.39108],[40.69641,-121.39048],[40.6962,-121.38994],
+  [40.69513,-121.38613],[40.69473,-121.38533],[40.69444,-121.38497],[40.68937,-121.38128],
+  [40.68847,-121.38053],[40.68766,-121.37957],[40.68441,-121.37518],[40.68361,-121.37429],
+  [40.67418,-121.36746],[40.6731,-121.36659],[40.67242,-121.36588],[40.67145,-121.36443],
+  [40.6698,-121.36096],[40.66897,-121.35974],[40.66826,-121.35905],[40.66564,-121.35701],
+  [40.6648,-121.35605],[40.66428,-121.35487],[40.66376,-121.3523],[40.66354,-121.35161],
+  [40.66314,-121.35089],[40.66155,-121.34919],[40.66057,-121.34774],[40.65997,-121.34626],
+  [40.65854,-121.34184],[40.65818,-121.33983],[40.65691,-121.32976],[40.65622,-121.32635],
+  [40.6476,-121.29558],[40.64711,-121.29341],[40.64692,-121.29191],[40.64327,-121.24468],
+  [40.64284,-121.24104],[40.64098,-121.22825],[40.64105,-121.22676],[40.64136,-121.22552],
+  [40.64432,-121.21862],[40.64499,-121.21761],[40.64553,-121.21704],[40.64969,-121.21395],
+  [40.65033,-121.21335],[40.65109,-121.21239],[40.65184,-121.21114],[40.65415,-121.20537],
+  [40.65459,-121.20402],[40.65472,-121.20312],[40.65462,-121.20158],[40.65374,-121.19845],
+  [40.65351,-121.19721],[40.6519,-121.18447],[40.65134,-121.1813],[40.65051,-121.17803],
+  [40.64679,-121.16662],[40.64619,-121.16536],[40.64557,-121.16441],[40.63138,-121.14456],
+  [40.62389,-121.13265],[40.61781,-121.12179],[40.61341,-121.11477],[40.61274,-121.11396],
+  [40.60122,-121.10335],[40.5958,-121.09775],[40.59364,-121.09523],[40.5926,-121.09417],
+  [40.58793,-121.0904],[40.58704,-121.08957],[40.58572,-121.08816],[40.58477,-121.08987],
+  [40.58519,-121.09059],[40.58543,-121.09052],[40.58559,-121.09014],[40.58511,-121.08922],
+  [40.58572,-121.08816],[40.57301,-121.07471],[40.57234,-121.07375],[40.56762,-121.06606],
+  [40.56657,-121.0647],[40.56549,-121.06356],[40.56412,-121.06243],[40.53165,-121.0393],
+  [40.5301,-121.04139],[40.52953,-121.04188],[40.52884,-121.04208],[40.52745,-121.04182],
+  [40.52684,-121.04188],[40.52621,-121.04224],[40.52569,-121.04288],[40.51742,-121.06425],
+  [40.51191,-121.07818],[40.51058,-121.08139],[40.51024,-121.08191],[40.50989,-121.08223],
+  [40.5096,-121.08238],[40.50894,-121.0824],[40.50744,-121.08167],[40.50698,-121.08111],
+  [40.50594,-121.07932],[40.50559,-121.07897],[40.50509,-121.0787],[40.49511,-121.07665],
+  [40.49442,-121.07629],[40.49336,-121.07545],[40.49292,-121.07524],[40.49241,-121.07511],
+  [40.49173,-121.07515],[40.4914,-121.07525],[40.49078,-121.07559],[40.48993,-121.07623],
+  [40.48949,-121.07644],[40.48915,-121.07648],[40.48877,-121.07642],[40.48013,-121.07323],
+  [40.47956,-121.07328],[40.47906,-121.07351],[40.47544,-121.07725],[40.47486,-121.07753],
+  [40.47438,-121.07754],[40.4631,-121.07298],[40.45079,-121.06945],[40.44923,-121.0692],
+  [40.44115,-121.06844],[40.44027,-121.06829],[40.43987,-121.06812],[40.4395,-121.06782],
+  [40.43042,-121.05615],[40.42999,-121.05572],[40.42951,-121.05541],[40.42901,-121.05522],
+  [40.41977,-121.05261],[40.41898,-121.05217],[40.41049,-121.04373],[40.41019,-121.04334],
+  [40.40984,-121.04264],[40.40701,-121.03419],[40.40671,-121.03358],[40.4064,-121.03317],
+  [40.40598,-121.0328],[40.40215,-121.0302],[40.40177,-121.02989],[40.40142,-121.02946],
+  [40.40113,-121.02895],[40.40092,-121.02833],[40.40016,-121.02446],[40.39972,-121.02323],
+  [40.39416,-121.01401],[40.39381,-121.01361],[40.3935,-121.0134],[40.39302,-121.01321],
+  [40.39249,-121.01318],[40.38762,-121.01419],[40.38394,-121.01405],[40.38306,-121.01386],
+  [40.38233,-121.01348],[40.37037,-121.00626],[40.36238,-121.00342],[40.35778,-121.00218],
+  [40.35741,-121.00202],[40.35698,-121.00163],[40.3567,-121.00114],[40.35598,-120.99854],
+  [40.35569,-120.99812],[40.35528,-120.99782],[40.35465,-120.99768],[40.3494,-120.99725],
+  [40.34856,-120.99705],[40.33681,-120.9918],[40.33596,-120.99183],[40.32507,-120.99387],
+  [40.31973,-120.99425],[40.31899,-120.99428],[40.31833,-120.99416],[40.31621,-120.99322],
+  [40.31516,-120.99295],[40.31395,-121.01547],[40.3108,-121.04858],[40.31077,-121.04954],
+  [40.31098,-121.05083],[40.31154,-121.052],[40.31191,-121.05246],[40.31342,-121.05386],
+  [40.31412,-121.05497],[40.31452,-121.05614],[40.31472,-121.05749],[40.31446,-121.08531],
+  [40.31611,-121.10429],[40.3161,-121.10605],[40.3158,-121.10786],[40.31255,-121.11941],
+  [40.30662,-121.13822],[40.30643,-121.13909],[40.3063,-121.14033],[40.30602,-121.14119],
+  [40.30604,-121.14171],[40.30547,-121.14235],[40.3052,-121.14291],[40.30181,-121.15346],
+  [40.30158,-121.15449],[40.30138,-121.15651],[40.30155,-121.15866],[40.30198,-121.1604],
+  [40.30271,-121.16197],[40.30338,-121.16309],[40.31485,-121.17572],[40.31518,-121.17623],
+  [40.31565,-121.17742],[40.31587,-121.17886],[40.31587,-121.17948],[40.31565,-121.18073],
+  [40.31299,-121.18861],[40.31192,-121.19203],[40.31187,-121.19333],[40.3121,-121.19681]
+];
+var day2Route = [
+  [40.36033,-121.49445],[40.36131,-121.4956],[40.36271,-121.49776],[40.3631,-121.49863],
+  [40.36328,-121.49946],[40.36329,-121.5005],[40.36314,-121.50121],[40.36231,-121.50283],
+  [40.36206,-121.50373],[40.36208,-121.50456],[40.36277,-121.50786],[40.36277,-121.50896],
+  [40.36261,-121.50993],[40.36199,-121.51162],[40.36164,-121.51351],[40.36127,-121.51427],
+  [40.35995,-121.51631],[40.35897,-121.51733],[40.35709,-121.51838],[40.35628,-121.51897],
+  [40.35567,-121.51956],[40.35531,-121.52013],[40.3552,-121.52067],[40.35521,-121.52214],
+  [40.35503,-121.52261],[40.35422,-121.52408],[40.35404,-121.5246],[40.35404,-121.52517],
+  [40.35425,-121.52618],[40.35424,-121.52671],[40.35371,-121.52823],[40.35323,-121.53039],
+  [40.35283,-121.53104],[40.35239,-121.53146],[40.35197,-121.53164],[40.35109,-121.53175],
+  [40.3507,-121.53192],[40.35044,-121.53225],[40.35024,-121.53276],[40.35022,-121.53307],
+  [40.3503,-121.53344],[40.35041,-121.53372],[40.3508,-121.53427],[40.35098,-121.53486],
+  [40.35104,-121.53677],[40.35089,-121.5374],[40.35065,-121.53779],[40.35023,-121.53813],
+  [40.34982,-121.53823],[40.34893,-121.5381],[40.34842,-121.53826],[40.34803,-121.53867],
+  [40.34784,-121.53918],[40.34784,-121.53982],[40.3483,-121.54188],[40.34856,-121.54243],
+  [40.34893,-121.54274],[40.34925,-121.54283],[40.34961,-121.54281],[40.35075,-121.54214],
+  [40.35186,-121.54177],[40.35301,-121.54072],[40.35383,-121.54021],[40.3543,-121.5402],
+  [40.35526,-121.54056],[40.35559,-121.54054],[40.35603,-121.54033],[40.35713,-121.53917],
+  [40.35768,-121.53808],[40.35843,-121.53733],[40.3589,-121.53656],[40.35935,-121.53623],
+  [40.35991,-121.53606],[40.36142,-121.53593],[40.36265,-121.53533],[40.36325,-121.53517],
+  [40.36501,-121.53546],[40.36554,-121.5356],[40.36629,-121.53596],[40.36662,-121.53538],
+  [40.36778,-121.53439],[40.36825,-121.53423],[40.36994,-121.53391],[40.37103,-121.53324],
+  [40.3732,-121.53262],[40.37408,-121.53226],[40.37473,-121.53181],[40.37627,-121.5303],
+  [40.37816,-121.52824],[40.37954,-121.52657],[40.37993,-121.5262],[40.38117,-121.52538],
+  [40.38157,-121.5253],[40.38185,-121.52536],[40.38284,-121.52594],[40.38326,-121.52608],
+  [40.38387,-121.52588],[40.38502,-121.52509],[40.38635,-121.52475],[40.38742,-121.52463],
+  [40.39158,-121.52476],[40.39401,-121.52414],[40.39443,-121.52423],[40.39517,-121.52454],
+  [40.39551,-121.52458],[40.39639,-121.52458],[40.39765,-121.52431],[40.39849,-121.5245],
+  [40.40024,-121.52586],[40.40206,-121.5267],[40.40232,-121.52689],[40.40443,-121.52952],
+  [40.40473,-121.52978],[40.40528,-121.53008],[40.40722,-121.53085],[40.40744,-121.53088],
+  [40.40795,-121.53077],[40.40909,-121.53002],[40.40966,-121.52993],[40.41047,-121.53016],
+  [40.41249,-121.5316],[40.41324,-121.53188],[40.41376,-121.53195],[40.41431,-121.53172],
+  [40.41501,-121.53094],[40.41537,-121.53077],[40.41583,-121.53077],[40.42068,-121.53292],
+  [40.42257,-121.53395],[40.42342,-121.53418],[40.42496,-121.53424],[40.42615,-121.53449],
+  [40.42762,-121.53399],[40.42804,-121.53387],[40.4284,-121.53389],[40.42955,-121.53448],
+  [40.43004,-121.53493],[40.4309,-121.53606],[40.43138,-121.53645],[40.43178,-121.5366],
+  [40.43215,-121.53665],[40.43253,-121.53659],[40.43289,-121.53635],[40.43319,-121.53582],
+  [40.43336,-121.53502],[40.43366,-121.53462],[40.43411,-121.5345],[40.43504,-121.53442],
+  [40.43617,-121.53367],[40.43641,-121.53364],[40.43687,-121.5337],[40.4372,-121.5339],
+  [40.43819,-121.53503],[40.43973,-121.53586],[40.44106,-121.53552],[40.44141,-121.53553],
+  [40.44365,-121.53601],[40.4447,-121.53633],[40.4455,-121.53639],[40.44637,-121.5368],
+  [40.44748,-121.53651],[40.4478,-121.53628],[40.44844,-121.53545],[40.44899,-121.53518],
+  [40.4495,-121.53427],[40.44946,-121.5336],[40.44919,-121.53329],[40.4484,-121.53307],
+  [40.44706,-121.53231],[40.44644,-121.53148],[40.44615,-121.53122],[40.44573,-121.53103],
+  [40.44501,-121.53085],[40.44414,-121.53035],[40.4427,-121.52864],[40.44252,-121.52826],
+  [40.44253,-121.52808],[40.44267,-121.52788],[40.44389,-121.52744],[40.4449,-121.5268],
+  [40.44514,-121.52659],[40.44527,-121.52635],[40.44528,-121.52608],[40.44508,-121.52538],
+  [40.44509,-121.52494],[40.44482,-121.52426],[40.44479,-121.52397],[40.445,-121.52323],
+  [40.44561,-121.52225],[40.44564,-121.52191],[40.44557,-121.52155],[40.44465,-121.5199],
+  [40.44469,-121.5196],[40.44493,-121.51944],[40.44549,-121.51941],[40.44653,-121.51998],
+  [40.44685,-121.52002],[40.4476,-121.51995],[40.44843,-121.52035],[40.44891,-121.52044],
+  [40.44963,-121.52042],[40.45037,-121.52008],[40.45104,-121.52035],[40.45133,-121.52067],
+  [40.45187,-121.52158],[40.45325,-121.52313],[40.45381,-121.52328],[40.45437,-121.52363],
+  [40.45536,-121.52369],[40.45601,-121.52404],[40.45632,-121.52413],[40.45674,-121.52411],
+  [40.45699,-121.52427],[40.45723,-121.52463],[40.45754,-121.52553],[40.45757,-121.52603],
+  [40.45738,-121.52622],[40.45724,-121.52621],[40.45715,-121.52611],[40.45688,-121.52503],
+  [40.45676,-121.52483],[40.45654,-121.52466],[40.45562,-121.5247],[40.45513,-121.52481],
+  [40.45489,-121.52507],[40.45482,-121.52548],[40.45489,-121.52583],[40.45504,-121.52603],
+  [40.45609,-121.52664],[40.45679,-121.52737],[40.45697,-121.52747],[40.45719,-121.5275],
+  [40.45756,-121.52738],[40.45808,-121.52733],[40.45948,-121.52684],[40.46066,-121.52627],
+  [40.4612,-121.52583],[40.46201,-121.52599],[40.46226,-121.52592],[40.46266,-121.52545],
+  [40.46291,-121.52458],[40.4632,-121.52434],[40.4634,-121.52431],[40.46377,-121.52454],
+  [40.46416,-121.52515],[40.46434,-121.5252],[40.46478,-121.52506],[40.46493,-121.52513],
+  [40.465,-121.52526],[40.46503,-121.52549],[40.46491,-121.52572],[40.46427,-121.52597],
+  [40.46401,-121.52587],[40.46352,-121.52531],[40.46329,-121.52534],[40.46321,-121.52551],
+  [40.46325,-121.52585],[40.46369,-121.52618],[40.46388,-121.52642],[40.46414,-121.52715],
+  [40.46431,-121.52725],[40.46445,-121.52722],[40.46474,-121.52674],[40.46527,-121.52623],
+  [40.46548,-121.52591],[40.46572,-121.52525],[40.46576,-121.52453],[40.4662,-121.52353],
+  [40.46626,-121.52323],[40.4664,-121.52171],[40.46635,-121.52111],[40.46622,-121.52066],
+  [40.46555,-121.5195],[40.46544,-121.51848],[40.46549,-121.51812],[40.46559,-121.51794],
+  [40.46584,-121.51783],[40.46657,-121.51811],[40.46701,-121.51811],[40.46775,-121.51772],
+  [40.46794,-121.51749],[40.468,-121.51728],[40.46795,-121.51703],[40.46777,-121.51684],
+  [40.46721,-121.51682],[40.46689,-121.51668],[40.46632,-121.51612],[40.46609,-121.51578],
+  [40.466,-121.51543],[40.46598,-121.51488],[40.46611,-121.51446],[40.46715,-121.51316],
+  [40.4673,-121.51274],[40.46734,-121.5123],[40.46724,-121.51183],[40.46661,-121.51038],
+  [40.46652,-121.50913],[40.46634,-121.50889],[40.4659,-121.50877],[40.46574,-121.50856],
+  [40.46577,-121.50825],[40.46641,-121.50755],[40.46661,-121.50704],[40.46655,-121.50671],
+  [40.46611,-121.50602],[40.46605,-121.50561],[40.4661,-121.50535],[40.46628,-121.50506],
+  [40.46652,-121.50496],[40.46674,-121.50497],[40.46803,-121.50565],[40.46858,-121.50604],
+  [40.46966,-121.50636],[40.4701,-121.5064],[40.47052,-121.50658],[40.4718,-121.5065],
+  [40.47275,-121.50621],[40.47352,-121.50548],[40.474,-121.50482],[40.47426,-121.5034],
+  [40.47499,-121.50105],[40.47501,-121.50058],[40.47485,-121.49953],[40.47467,-121.49884],
+  [40.47432,-121.49812],[40.47387,-121.49773],[40.47269,-121.49762],[40.47238,-121.49749],
+  [40.47213,-121.49724],[40.47192,-121.49695],[40.47095,-121.49481],[40.47087,-121.494],
+  [40.47107,-121.49338],[40.47135,-121.49304],[40.4721,-121.49262],[40.47212,-121.49224],
+  [40.47185,-121.4921],[40.47068,-121.49266],[40.4705,-121.4926],[40.47039,-121.49233],
+  [40.4705,-121.49208],[40.47112,-121.49187],[40.47131,-121.49157],[40.47146,-121.49023],
+  [40.47171,-121.4892],[40.47271,-121.48698],[40.47296,-121.48618],[40.47337,-121.48584],
+  [40.47418,-121.48577],[40.47456,-121.48535],[40.47483,-121.48476],[40.47515,-121.48318],
+  [40.47587,-121.48198],[40.47599,-121.48165],[40.47594,-121.48034],[40.47635,-121.47881],
+  [40.47637,-121.47837],[40.47627,-121.47802],[40.47614,-121.47785],[40.47588,-121.47774],
+  [40.47497,-121.4776],[40.47472,-121.47763],[40.47412,-121.47789],[40.47356,-121.47856],
+  [40.47326,-121.47862],[40.473,-121.47846],[40.47284,-121.4781],[40.4726,-121.47633],
+  [40.47239,-121.47578],[40.47183,-121.47506],[40.47134,-121.47462],[40.47,-121.47385],
+  [40.46982,-121.47368],[40.46892,-121.47166],[40.46699,-121.46905],[40.46661,-121.46841],
+  [40.46639,-121.46775],[40.46625,-121.46643],[40.46606,-121.46575],[40.46574,-121.46519],
+  [40.46531,-121.46482],[40.46499,-121.46475],[40.46464,-121.46487],[40.46437,-121.46526],
+  [40.4643,-121.46574],[40.46453,-121.46632],[40.46573,-121.46821],[40.46592,-121.46876],
+  [40.46592,-121.4694],[40.46564,-121.47091],[40.46572,-121.47207],[40.46617,-121.47458],
+  [40.46677,-121.47555],[40.46691,-121.47605],[40.46681,-121.47684],[40.4666,-121.47739],
+  [40.46636,-121.47776],[40.46589,-121.47821],[40.46536,-121.47844],[40.46475,-121.47847],
+  [40.46418,-121.47827],[40.46374,-121.47788],[40.46239,-121.47556],[40.46163,-121.47398],
+  [40.46142,-121.47331],[40.46123,-121.47181],[40.46106,-121.47121],[40.46082,-121.47083],
+  [40.45956,-121.46939],[40.45936,-121.46896],[40.45949,-121.46796],[40.46036,-121.465],
+  [40.4604,-121.46418],[40.46067,-121.46333],[40.46055,-121.46016],[40.46065,-121.4588],
+  [40.46051,-121.45628],[40.46063,-121.45473],[40.46076,-121.45431],[40.46091,-121.45417],
+  [40.4612,-121.45406],[40.46178,-121.45412],[40.46227,-121.45398],[40.46293,-121.4535],
+  [40.46319,-121.45313],[40.4634,-121.45249],[40.46356,-121.45159],[40.46341,-121.45042],
+  [40.46344,-121.44945],[40.464,-121.44712],[40.46426,-121.44667],[40.46492,-121.44619],
+  [40.46515,-121.44572],[40.46542,-121.44214],[40.46599,-121.44001],[40.46624,-121.43963],
+  [40.46668,-121.43928],[40.46796,-121.43911],[40.46952,-121.43824],[40.46979,-121.43788],
+  [40.47043,-121.4366],[40.47167,-121.43553],[40.47207,-121.43431],[40.47226,-121.43401],
+  [40.4738,-121.43284],[40.47443,-121.43247],[40.47613,-121.43232],[40.47686,-121.43165],
+  [40.47739,-121.43132],[40.48026,-121.43005],[40.48065,-121.4297],[40.48108,-121.42913],
+  [40.48138,-121.42892],[40.48176,-121.42885],[40.48286,-121.4294],[40.48336,-121.42936],
+  [40.48483,-121.42812],[40.48691,-121.42534],[40.4872,-121.42507],[40.48766,-121.42499],
+  [40.48948,-121.42567],[40.49016,-121.42564],[40.49127,-121.42526],[40.49215,-121.42521],
+  [40.49285,-121.42525],[40.49341,-121.42551],[40.49503,-121.42579],[40.49657,-121.42654],
+  [40.49683,-121.42679],[40.49823,-121.42956],[40.4987,-121.4307],[40.49907,-121.43232],
+  [40.50072,-121.44182],[40.50106,-121.44269],[40.50199,-121.44374],[40.50232,-121.44431],
+  [40.50294,-121.44592],[40.50292,-121.4466],[40.50276,-121.44701],[40.50231,-121.44763],
+  [40.50227,-121.44809],[40.50304,-121.45071],[40.50348,-121.4519],[40.50371,-121.45229],
+  [40.50409,-121.45259],[40.50643,-121.4536],[40.50735,-121.45419],[40.50755,-121.45469],
+  [40.50755,-121.45663],[40.50766,-121.45748],[40.50782,-121.45802],[40.50919,-121.46063],
+  [40.50962,-121.46101],[40.51012,-121.46117],[40.51041,-121.46158],[40.51065,-121.46251],
+  [40.51062,-121.46318],[40.51024,-121.4643],[40.51004,-121.46452],[40.50965,-121.46475],
+  [40.50947,-121.46499],[40.50941,-121.4654],[40.50958,-121.46591],[40.5098,-121.46606],
+  [40.51006,-121.46605],[40.51219,-121.46532],[40.51508,-121.4654],[40.51539,-121.46502],
+  [40.51591,-121.46514],[40.51599,-121.46553],[40.51654,-121.46599],[40.51787,-121.46804],
+  [40.51896,-121.46921],[40.51978,-121.47022],[40.52023,-121.47082],[40.52062,-121.47153],
+  [40.52235,-121.4782],[40.5233,-121.48084],[40.52361,-121.48144],[40.52513,-121.48249],
+  [40.52639,-121.48301],[40.52713,-121.48349],[40.52792,-121.48469],[40.53079,-121.48669],
+  [40.53111,-121.48704],[40.53168,-121.48796],[40.53238,-121.48879],[40.5352,-121.49078],
+  [40.53672,-121.49164],[40.53968,-121.49292],[40.5407,-121.49312],[40.54323,-121.49315],
+  [40.5438,-121.49333],[40.54459,-121.49387],[40.54572,-121.4951],[40.54698,-121.49583],
+  [40.54729,-121.49613],[40.54808,-121.4971],[40.54838,-121.49819],[40.54859,-121.49855],
+  [40.54879,-121.49878],[40.54968,-121.49936],[40.5497,-121.50003],[40.54993,-121.5011],
+  [40.55031,-121.50213],[40.55068,-121.50272],[40.55065,-121.50302],[40.55021,-121.50379],
+  [40.54991,-121.5041],[40.54974,-121.50467],[40.54957,-121.50482],[40.54905,-121.50499],
+  [40.54875,-121.50519],[40.54862,-121.50539],[40.54861,-121.50565],[40.54899,-121.50655],
+  [40.54949,-121.50735],[40.54973,-121.50982],[40.54985,-121.51008],[40.55168,-121.51231],
+  [40.55194,-121.51297],[40.5522,-121.51417],[40.55194,-121.51297],[40.55168,-121.51231],
+  [40.54985,-121.51008],[40.54973,-121.50982],[40.54949,-121.50735],[40.54899,-121.50655],
+  [40.54861,-121.50565],[40.54862,-121.50539],[40.54875,-121.50519],[40.54905,-121.50499],
+  [40.54957,-121.50482],[40.54974,-121.50467],[40.54987,-121.50417],[40.55021,-121.50379],
+  [40.55069,-121.50286],[40.55065,-121.50266],[40.55031,-121.50213],[40.54993,-121.5011],
+  [40.5497,-121.50003],[40.54968,-121.49936],[40.55014,-121.50029],[40.55154,-121.50371],
+  [40.55168,-121.50421],[40.5517,-121.50469],[40.55158,-121.50527],[40.55095,-121.50662],
+  [40.55076,-121.50718],[40.55071,-121.50773],[40.55079,-121.50826],[40.55119,-121.50916],
+  [40.55252,-121.51089],[40.55309,-121.51289],[40.55342,-121.51327],[40.55377,-121.51344],
+  [40.5549,-121.51355],[40.55585,-121.51327],[40.55637,-121.51325],[40.55686,-121.5134],
+  [40.55738,-121.51375],[40.56547,-121.5243],[40.56723,-121.52575],[40.56828,-121.52742],
+  [40.56942,-121.52839],[40.56979,-121.52889],[40.56983,-121.52933],[40.56967,-121.52981],
+  [40.56931,-121.53008],[40.56895,-121.53016],[40.56806,-121.52988],[40.56724,-121.53005],
+  [40.56685,-121.53001],[40.56575,-121.52909],[40.5653,-121.52888],[40.56381,-121.52898],
+  [40.56282,-121.5289],[40.56232,-121.52896],[40.56193,-121.52938],[40.56139,-121.53074],
+  [40.56092,-121.53127],[40.5604,-121.53147],[40.5594,-121.53144],[40.55887,-121.53152],
+  [40.55805,-121.53209],[40.55598,-121.53466],[40.55447,-121.53594],[40.55419,-121.53629],
+  [40.55367,-121.5373],[40.55323,-121.53793],[40.55246,-121.53827],[40.54406,-121.54092],
+  [40.54322,-121.54134],[40.54257,-121.54186],[40.54195,-121.54265],[40.53965,-121.54646],
+  [40.53782,-121.55072],[40.53761,-121.55208],[40.53781,-121.55481],[40.53749,-121.55671],
+  [40.53771,-121.55831],[40.5367,-121.56187],[40.53653,-121.56283],[40.5365,-121.56366],
+  [40.5366,-121.56581],[40.53616,-121.56793],[40.53625,-121.5687],[40.53647,-121.56928],
+  [40.53677,-121.56974],[40.53772,-121.57069],[40.5382,-121.57128],[40.53857,-121.57203],
+  [40.53966,-121.57476],[40.53994,-121.57514],[40.54026,-121.5754],[40.54084,-121.57568],
+  [40.54352,-121.57664],[40.54416,-121.57695],[40.54442,-121.57728],[40.54454,-121.57772],
+  [40.54519,-121.57761],[40.54625,-121.57779],[40.55134,-121.5799],[40.55192,-121.58005],
+  [40.55265,-121.58011],[40.55346,-121.58004],[40.55406,-121.57989],[40.55499,-121.57945],
+  [40.55714,-121.57781],[40.5578,-121.57745],[40.57098,-121.57282],[40.57178,-121.57224],
+  [40.57319,-121.57082],[40.5735,-121.57059],[40.57458,-121.57011],[40.57515,-121.56973],
+  [40.57577,-121.56896],[40.57714,-121.56612],[40.57776,-121.56531],[40.57971,-121.56328],
+  [40.58041,-121.56227],[40.58164,-121.55899],[40.58222,-121.55771],[40.58828,-121.54679],
+  [40.58876,-121.54573],[40.59132,-121.53897],[40.59165,-121.53818],[40.59197,-121.53767],
+  [40.59241,-121.53714],[40.5929,-121.53674],[40.59364,-121.53638],[40.59554,-121.53579],
+  [40.59645,-121.53534],[40.6013,-121.53145],[40.60202,-121.53075],[40.60278,-121.52974],
+  [40.61048,-121.51571],[40.61115,-121.51421],[40.61163,-121.51278],[40.61224,-121.50932],
+  [40.61247,-121.50847],[40.61535,-121.5033],[40.61564,-121.50252],[40.61762,-121.4958],
+  [40.61786,-121.49312],[40.61817,-121.49196],[40.62141,-121.48367],[40.62244,-121.48192],
+  [40.62304,-121.48116],[40.62417,-121.48014],[40.6254,-121.47934],[40.64199,-121.47177],
+  [40.64285,-121.47121],[40.64316,-121.47088],[40.64358,-121.47018],[40.64433,-121.46764],
+  [40.64452,-121.46713],[40.64491,-121.46647],[40.64584,-121.46564],[40.64691,-121.46444],
+  [40.6479,-121.46391],[40.64854,-121.46336],[40.65204,-121.45946],[40.66432,-121.4495],
+  [40.66506,-121.44855],[40.66633,-121.44596],[40.66699,-121.44493],[40.66786,-121.44415],
+  [40.66918,-121.44341],[40.6692,-121.4435]
+];
+L.polyline(day1Route, { color: '#1d6fa5', weight: 4, opacity: 0.65 }).addTo(map);
+L.polyline(day2Route, { color: '#a5321d', weight: 4, opacity: 0.65 }).addTo(map);
+
+var bumpassTrail = [
+  [40.46600,-121.51413],[40.46638,-121.51377],[40.46661,-121.51357],[40.46683,-121.51318],
+  [40.46688,-121.51265],[40.46659,-121.51253],[40.46655,-121.51241],[40.46662,-121.51209],
+  [40.46644,-121.51202],[40.46629,-121.51174],[40.46632,-121.51140],[40.46648,-121.51107],
+  [40.46649,-121.51093],[40.46628,-121.51076],[40.46590,-121.51062],[40.46560,-121.51065],
+  [40.46509,-121.51032],[40.46457,-121.51012],[40.46432,-121.51015],[40.46408,-121.51006],
+  [40.46373,-121.50982],[40.46349,-121.50968],[40.46349,-121.50940],[40.46335,-121.50918],
+  [40.46310,-121.50900],[40.46288,-121.50898],[40.46255,-121.50899],[40.46234,-121.50912],
+  [40.46211,-121.50909],[40.46187,-121.50910],[40.46159,-121.50929],[40.46146,-121.50959],
+  [40.46133,-121.50966],[40.46107,-121.50974],[40.46089,-121.50973],[40.46082,-121.50964],
+  [40.46078,-121.50935],[40.46086,-121.50882],[40.46085,-121.50865],[40.46076,-121.50851],
+  [40.46060,-121.50828],[40.46061,-121.50805],[40.46048,-121.50786],[40.46032,-121.50734],
+  [40.46021,-121.50718],[40.46005,-121.50694],[40.45990,-121.50679],[40.45963,-121.50643],
+  [40.45944,-121.50607],[40.45912,-121.50567],[40.45895,-121.50561],[40.45872,-121.50562],
+  [40.45865,-121.50550],[40.45860,-121.50531],[40.45848,-121.50522],[40.45801,-121.50512],
+  [40.45784,-121.50506],[40.45772,-121.50510],[40.45760,-121.50509],[40.45744,-121.50496],
+  [40.45740,-121.50481],[40.45737,-121.50449],[40.45730,-121.50440],[40.45727,-121.50426],
+  [40.45744,-121.50419],[40.45760,-121.50404],[40.45746,-121.50379],[40.45736,-121.50372],
+  [40.45732,-121.50353],[40.45728,-121.50336],[40.45709,-121.50314],[40.45695,-121.50296],
+  [40.45686,-121.50280],[40.45706,-121.50280],[40.45717,-121.50279],[40.45716,-121.50261],
+  [40.45738,-121.50234],[40.45734,-121.50227],[40.45737,-121.50216],[40.45736,-121.50202],
+  [40.45731,-121.50178],[40.45714,-121.50163],[40.45693,-121.50134]
+];
+L.polyline(bumpassTrail, { color: '#1da561', weight: 3, dashArray: '6 6', opacity: 0.9 }).addTo(map);
+
 var legend = L.control({ position: 'bottomleft' });
 legend.onAdd = function () {
   var div = L.DomUtil.create('div', 'legend');
   div.innerHTML =
     '<span class="dot" style="background:#1d6fa5"></span>Day 1: Pole Creek to Chester (Stops 1&ndash;7)<br>' +
     '<span class="dot" style="background:#a5321d"></span>Day 2: Chester to Old Station (Stops 8&ndash;16)<br>' +
-    '<span class="dot" style="background:#1da561"></span>REU Field Trip Stops';
+    '<span class="dot" style="background:#1da561"></span>REU Field Trip Stops<br>' +
+    '<span style="display:inline-block;width:13px;border-top:3px solid #1d6fa5;vertical-align:3px;margin-right:6px"></span>Day 1 driving route<br>' +
+    '<span style="display:inline-block;width:13px;border-top:3px solid #a5321d;vertical-align:3px;margin-right:6px"></span>Day 2 driving route<br>' +
+    '<span style="display:inline-block;width:13px;border-top:3px dashed #1da561;vertical-align:3px;margin-right:6px"></span>Bumpass Hell trail (Stops A&ndash;E)';
   return div;
 };
 legend.addTo(map);
+
+// ---- Offline support (service worker + downloadable pack) ----
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js');
+
+  var offlineCtl = L.control({ position: 'bottomright' });
+  offlineCtl.onAdd = function () {
+    var btn = L.DomUtil.create('button', 'offline-btn');
+    btn.textContent = localStorage.getItem('lassenOfflinePack') ? 'Offline ✓' : '⬇ Save offline';
+    L.DomEvent.disableClickPropagation(btn);
+    btn.onclick = function () { downloadPack(btn); };
+    return btn;
+  };
+  offlineCtl.addTo(map);
+}
+
+function downloadPack(btn) {
+  btn.disabled = true;
+  btn.textContent = 'Preparing…';
+  Promise.all([fetch('offline-manifest.json').then(function (r) { return r.json(); }), caches.open('lassen-pack-v1')])
+    .then(function (res) {
+      var files = res[0], cache = res[1], done = 0, failed = 0;
+      var queue = files.slice();
+      function worker() {
+        var f = queue.shift();
+        if (f === undefined) return Promise.resolve();
+        return cache.match(f).then(function (hit) {
+          if (hit) return;
+          return fetch(f, { cache: 'no-cache' }).then(function (r) {
+            if (r.ok) return cache.put(f, r);
+            failed++;
+          }).catch(function () { failed++; });
+        }).then(function () {
+          done++;
+          if (done % 25 === 0 || done === files.length) {
+            btn.textContent = 'Saving ' + Math.round(100 * done / files.length) + '%';
+          }
+          return worker();
+        });
+      }
+      var workers = [];
+      for (var i = 0; i < 6; i++) workers.push(worker());
+      return Promise.all(workers).then(function () {
+        btn.disabled = false;
+        if (failed === 0) {
+          localStorage.setItem('lassenOfflinePack', '1');
+          btn.textContent = 'Offline ✓';
+        } else {
+          btn.textContent = '⬇ Retry (' + failed + ' failed)';
+        }
+      });
+    })
+    .catch(function () {
+      btn.disabled = false;
+      btn.textContent = '⬇ Save offline (error)';
+    });
+}
 </script>
 </body>
 </html>

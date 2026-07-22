@@ -1,0 +1,14 @@
+{
+  "name": "Lassen Field-Trip Stops",
+  "short_name": "Lassen Map",
+  "description": "Geologic field-trip stops of the Lassen segment of the Cascades Arc, with offline USGS topo basemap.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2d3a2e",
+  "theme_color": "#2d3a2e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
