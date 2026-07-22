@@ -1,8 +1,169 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lassen Field-Trip Stops — USGS Guide Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { height: 100%; margin: 0; font-family: Georgia, "Times New Roman", serif; }
+  header {
+    background: #2d3a2e; color: #f4f1e8; padding: 10px 16px;
+    box-sizing: border-box; height: 74px;
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: normal; }
+  header p { margin: 4px 0 0; font-size: 13px; color: #cfc9b4; }
+  header a { color: #e8d99a; }
+  #map { height: calc(100% - 74px); }
+  .stop-icon {
+    background: #1d6fa5; color: #fff; border: 2px solid #fff; border-radius: 50%;
+    width: 26px; height: 26px; line-height: 24px; text-align: center;
+    font: bold 13px Georgia, serif; box-sizing: border-box;
+    box-shadow: 0 1px 4px rgba(0,0,0,.5);
+  }
+  .stop-icon.day2 { background: #a5321d; }
+  .popup h2 { font-size: 16px; margin: 0 0 2px; }
+  .popup .day { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 6px; }
+  .popup img { max-width: 100%; display: block; margin: 0 0 6px; border: 1px solid #ccc; }
+  .popup p { font-size: 13px; line-height: 1.45; margin: 0 0 6px; }
+  .popup .credit { font-size: 11px; color: #777; margin: 0; }
+  .leaflet-popup-content { width: 320px; }
+  .legend {
+    background: #fff; padding: 8px 12px; border-radius: 4px; font-size: 13px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3); line-height: 1.7;
+  }
+  .stop-icon.reu { background: #1da561; }
+  .legend .dot {
+    display: inline-block; width: 13px; height: 13px; border-radius: 50%;
+    margin-right: 6px; vertical-align: -2px;
+  }
+</style>
+</head>
 <body>
+<header>
+  <h1>Geologic Field-Trip Stops — Lassen Segment of the Cascades Arc</h1>
+  <p>Stops, photos, and descriptions from Clynne &amp; Muffler (2017),
+    <a href="https://doi.org/10.3133/sir20175022K2">USGS Scientific Investigations Report 2017–5022–K2</a>.
+    Click a numbered marker for details.</p>
+</header>
+<div id="map"></div>
 
-<iframe src="https://www.google.com/maps/d/embed?mid=141guc39dxrcQbnN1k0sX-c74L3tCLlA&hl=en&ehbc=2E312F" width="640" height="480"></iframe>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var stops = [
+  { n: 1, day: 1, lat: 41.0320, lon: -121.6282,
+    name: "Pillows in tholeiitic basalt of Pole Creek",
+    img: ["images/stop01.jpg"],
+    desc: "A roadcut on Calif. Hwy 89 exposes white diatomite overlain by the tholeiitic basalt of Pole Creek (974±12 ka). Excellent pillow lavas at the base of the basalt show that it flowed into an ancestral lake that was depositing diatomite; the pillows are overlain by pillow breccia and then subaerial basalt at the top of the cut." },
+  { n: 2, day: 1, lat: 40.8802, lon: -121.5638,
+    name: "View of the crest of the Cascades Volcanic Arc",
+    img: ["images/stop02.jpg"],
+    desc: "A pullout with a panoramic view south over Hat Creek Valley to the arc crest: the dacite dome complex of Burney Mountain, Freaner Peak, and older (~2 Ma) calc-alkaline edifices such as Cornaz Peak, Dudgen Butte, and Brown Butte. The basaltic andesite of Cinder Butte (38±7 ka) sits within the northern Hat Creek Valley, bounded on the east by the Hat Creek Rim." },
+  { n: 3, day: 1, lat: 40.8307, lon: -121.4607,
+    name: "“Active Scarp” of the Hat Creek Fault",
+    img: ["images/stop03.jpg"],
+    desc: "The Hat Creek Fault comprises three subparallel systems of scarps that have accumulated more than 600 m of throw over the past ~900,000 years. The youngest system — the “Active Scarp” — cuts the 24±6 ka Hat Creek Basalt, dramatic evidence that faulting here continues today." },
+  { n: 4, day: 1, lat: 40.7020, lon: -121.4060,
+    name: "Hat Creek Rim Overlook",
+    img: ["images/stop04.jpg"],
+    desc: "From the top of the Hat Creek Fault scarp there is an outstanding view of the Cascade crest from the Lassen Volcanic Center (Lassen Peak, Chaos Crags, Raker Peak) to Mount Shasta. The flat, brush-covered valley floor below is the 24±6 ka tholeiitic Hat Creek Basalt; the low mound south of Old Station is its vent area, flanked to the west by the Sugarloaf chain of volcanoes." },
+  { n: 5, day: 1, lat: 40.6535, lon: -121.2082,
+    name: "Poison Lake chain",
+    img: ["images/stop05.jpg"],
+    desc: "Scoria and agglutinate cones here mark vents of the Poison Lake chain, part of the unglaciated northern Caribou Volcanic Field. Its 39 map units fall into 9 geochemical groups that erupted 110–100 ka — perhaps within as little as ~500 years — each a small, discrete batch of mantle-derived magma that rose along a normal fault zone." },
+  { n: 6, day: 1, lat: 40.5857, lon: -121.0882,
+    name: "Calc-alkaline volcanoes and intervening LKOT basalts",
+    img: ["images/stop06.jpg"],
+    desc: "Typical landscape east of the active arc: most volcanoes here are 2–3 million years old, with low-potassium olivine tholeiite (LKOT) basalts erupted between them. Nearby Silver Lake offers a view of the glaciated physiography of the southern Caribou Volcanic Field." },
+  { n: 7, day: 1, lat: 40.3122, lon: -121.1968,
+    name: "View of Lassen Volcanic Center",
+    img: ["images/stop07.jpg"],
+    desc: "Across the northern arm of Lake Almanor is a beautiful view of Brokeoff Volcano and the Bumpass and Eagle Peak sequences of the Lassen domefield: Brokeoff Mountain (dacite of Twin Meadows, 470±10 ka), Mount Diller, Mount Conard, Bumpass Mountain, Reading Peak, Lassen Peak (27±1 ka), and Chaos Crags (~1,100 years old)." },
+  { n: 8, day: 2, lat: 40.3603, lon: -121.4945,
+    name: "View of Brokeoff Volcano",
+    img: ["images/stop08.jpg"],
+    desc: "From Childs Meadows the view north up Mill Creek looks into the eroded core of Brokeoff Volcano, built by the Mill Canyon sequence (590–470 ka). Brokeoff Mountain (9,235 ft), the volcano's southwest rim, is capped by the resistant dacite of Twin Meadows. The volcano was dismantled by glacial, landslide, and fluvial erosion — not by a cataclysmic eruption." },
+  { n: 9, day: 2, lat: 40.4142, lon: -121.5333,
+    name: "Bluff Falls quarry",
+    img: ["images/stop09.jpg"],
+    desc: "A glacially carved, ~50-m cliff exposes nearly the full thickness of the andesite of Bluff Falls quarry (467±10 ka), a typical thick lava flow of the Diller sequence of Brokeoff Volcano: basal flow breccia, massive glassy zone, thick platy-jointed interior, crude columnar joints, and a glassy, vesicular top." },
+  { n: 10, day: 2, reu: true, lat: 40.4487, lon: -121.5353,
+    name: "Sulphur Works",
+    img: ["images/stop10.jpg", "images/stop10b.jpg"],
+    desc: "The most accessible thermal area in Lassen Volcanic National Park — fumaroles, boiling pools, mudpots, and steaming ground. Between 2004 and 2011 fumarolic activity migrated south toward the highway and concentrated in a large boiling mudpot beside the sidewalk; boiling temperatures just 15–20 ft beneath the roadbed forced major road repairs in 2013." },
+  { n: 11, day: 2, lat: 40.4447, lon: -121.5197,
+    name: "Diamond Peak",
+    img: ["images/stop11.jpg"],
+    desc: "This viewpoint sits near the center of Brokeoff Volcano. Nearly all surrounding rock is hydrothermally altered by fossil magmatic-hydrothermal systems (200 to >300 °C). Flows and breccias on Diamond Peak dip steeply east, showing the volcano's summit vent once lay just to the west. Mill Canyon exposes almost the complete history of the volcano." },
+  { n: 12, day: 2, reu: true, lat: 40.4663, lon: -121.5142,
+    name: "Bumpass Hell parking lot",
+    img: ["images/stop12.jpg", "images/stop12b.jpg"],
+    desc: "The parking lot straddles the contact between the Diller sequence of Brokeoff Volcano and dacite domes of the Bumpass sequence — note the glacial striations and the 4-m erratic of Bumpass Mountain dacite. A gentle 1.2-mi trail leads to Bumpass Hell, the park's largest thermal area (37±5 MW of heat output), located at the vent of the dacite of Bumpass Mountain (232±8 ka)." },
+  { n: 13, day: 2, reu: true, lat: 40.5157, lon: -121.46494,
+    name: "Devastated Area",
+    img: ["images/stop13.jpg", "images/stop13b.jpg"],
+    desc: "The May 1915 eruptions of Lassen Peak destroyed 3 mi² (8 km²) of mature conifer forest here. B.F. Loomis's photographs document the forest before and after the May 19–20 avalanche and debris flows and the May 22 Plinian pyroclastic flow. The famous “Hot Rock” still sits beside the interpretive trail north of the parking lot." },
+  { n: 14, day: 2, lat: 40.5283, lon: -121.4852,
+    name: "Lost Creek sand pit",
+    img: ["images/stop14.jpg"],
+    desc: "The sand pit exposes the two lower pumiceous pyroclastic flows of the Chaos Crags eruption (1,103±13 years B.P., ~850 C.E.), the third-youngest eruption in the park and typical of expected future activity in the Lassen domefield. The full sequence comprises three pyroclastic flows, six domes, and two dome-collapse pyroclastic flows, totalling ~1.2 km³." },
+  { n: 15, day: 2, lat: 40.5417, lon: -121.5097,
+    name: "Chaos Crags, Chaos Jumbles, and quenched mafic inclusions",
+    img: ["images/stop15.jpg", "images/stop15b.jpg"],
+    desc: "After the upper pyroclastic flow, rhyodacite domes B–F were emplaced in rapid succession. About 350 years ago (mid-1600s C.E.) dome C partially collapsed in three cold rockfall avalanches, forming the hummocky Chaos Jumbles. The rocks carry quenched inclusions — “blobs” of hot mafic magma injected into the cooler silicic magma chamber." },
+  { n: 16, day: 2, lat: 40.6692, lon: -121.4435,
+    name: "Vents of Hat Creek Basalt",
+    img: ["images/stop16.jpg"],
+    desc: "Trailhead for a 1.5-mile round-trip hike to the vent area of the Hat Creek Basalt (24±6 ka), a low-potassium olivine tholeiite that erupted from a fissure, building a 1.75-mile-long spatter rampart. Distributed by lava tubes, the thin flow ran 20 miles north down Hat Creek Valley, covering ~100 km² with ~2.5 km³ of lava." },
+];
 
+var map = L.map('map');
+
+var usgsTopo = L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 16, attribution: 'Basemap: <a href="https://www.usgs.gov/">USGS</a> The National Map'
+});
+var usgsImagery = L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 16, attribution: 'Basemap: <a href="https://www.usgs.gov/">USGS</a> The National Map'
+});
+var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+});
+usgsTopo.addTo(map);
+L.control.layers({ 'USGS Topo': usgsTopo, 'USGS Imagery': usgsImagery, 'OpenStreetMap': osm }).addTo(map);
+
+var bounds = [];
+stops.forEach(function (s) {
+  var icon = L.divIcon({
+    className: '', iconSize: [26, 26], iconAnchor: [13, 13],
+    html: '<div class="stop-icon' + (s.day === 2 ? ' day2' : '') + (s.reu ? ' reu' : '') + '">' + s.n + '</div>'
+  });
+  var imgs = s.img.map(function (src) {
+    return '<img src="' + src + '" alt="Stop ' + s.n + ' figure" loading="lazy">';
+  }).join('');
+  var html = '<div class="popup">' +
+    '<h2>Stop ' + s.n + ': ' + s.name + '</h2>' +
+    '<p class="day">Day ' + s.day + (s.reu ? ' &middot; REU field trip' : '') + ' &middot; ' + s.lat.toFixed(4) + '&deg; N, ' + Math.abs(s.lon).toFixed(4) + '&deg; W</p>' +
+    imgs +
+    '<p>' + s.desc + '</p>' +
+    '<p class="credit">Photos/figures: USGS, Clynne &amp; Muffler (2017), SIR 2017&ndash;5022&ndash;K2</p>' +
+    '</div>';
+  L.marker([s.lat, s.lon], { icon: icon, title: 'Stop ' + s.n + ': ' + s.name })
+    .addTo(map)
+    .bindPopup(html, { maxWidth: 340 });
+  bounds.push([s.lat, s.lon]);
+});
+map.fitBounds(bounds, { padding: [30, 30] });
+
+var legend = L.control({ position: 'bottomleft' });
+legend.onAdd = function () {
+  var div = L.DomUtil.create('div', 'legend');
+  div.innerHTML =
+    '<span class="dot" style="background:#1d6fa5"></span>Day 1: Pole Creek to Chester (Stops 1&ndash;7)<br>' +
+    '<span class="dot" style="background:#a5321d"></span>Day 2: Chester to Old Station (Stops 8&ndash;16)<br>' +
+    '<span class="dot" style="background:#1da561"></span>REU Field Trip Stops';
+  return div;
+};
+legend.addTo(map);
+</script>
 </body>
 </html>
